@@ -8,17 +8,31 @@ BLANK_BINS := fibonacci_blank knapsack_blank lcs_blank coin_change_blank
 
 all: $(BINS)
 
-fibonacci:   fibonacci.c   ; $(CC) $(CFLAGS) -o $@ $<
-knapsack:    knapsack.c    ; $(CC) $(CFLAGS) -o $@ $<
-lcs:         lcs.c         ; $(CC) $(CFLAGS) -o $@ $<
-coin_change: coin_change.c ; $(CC) $(CFLAGS) -o $@ $<
+fibonacci: fibonacci.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+knapsack: knapsack.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+lcs: lcs.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+coin_change: coin_change.c
+	$(CC) $(CFLAGS) -o $@ $<
 
 blanks: $(BLANK_BINS)
 
-fibonacci_blank:   fibonacci_blank.c   ; $(CC) $(CFLAGS) -o $@ $<
-knapsack_blank:    knapsack_blank.c    ; $(CC) $(CFLAGS) -o $@ $<
-lcs_blank:         lcs_blank.c         ; $(CC) $(CFLAGS) -o $@ $<
-coin_change_blank: coin_change_blank.c ; $(CC) $(CFLAGS) -o $@ $<
+fibonacci_blank: fibonacci_blank.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+knapsack_blank: knapsack_blank.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+lcs_blank: lcs_blank.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+coin_change_blank: coin_change_blank.c
+	$(CC) $(CFLAGS) -o $@ $<
 
 clean:
 	rm -f $(BINS) $(BLANK_BINS) *.exe

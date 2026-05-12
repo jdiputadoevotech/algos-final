@@ -7,7 +7,10 @@
       "Bash(./bst.exe)",
       "Bash(./knapsack.exe)",
       "Bash(./dijkstra.exe)",
-      "Bash(./toposort.exe)"
+      "Bash(./toposort.exe)",
+      "Bash(mingw32-make clean *)",
+      "Bash(./avl.exe)",
+      "Bash(./johnsons.exe)"
     ]
   }
 }

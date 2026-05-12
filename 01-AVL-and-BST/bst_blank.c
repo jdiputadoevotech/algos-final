@@ -11,51 +11,63 @@
 
 typedef struct Node {
     int key;
-    struct Node *left, *right;
+    struct Node *left;
+    struct Node *right;
 } Node;
 
 static Node *new_node(int key) {
     Node *n = malloc(sizeof(Node));
     n->key = key;
-    n->left = n->right = NULL;
+    n->left = NULL;
+    n->right = NULL;
     return n;
 }
 
 /* TODO: Insert key into BST rooted at `root`. Return new root. */
 Node *bst_insert(Node *root, int key) {
-    (void)root; (void)key;
+    (void)root;
+    (void)key;
     /* TODO: implement */
     return NULL;
 }
 
 /* TODO: Search for key; return node or NULL. */
 Node *bst_search(Node *root, int key) {
-    (void)root; (void)key;
+    (void)root;
+    (void)key;
     /* TODO: implement */
     return NULL;
 }
 
 static Node *min_node(Node *root) {
-    while (root && root->left) root = root->left;
+    while (root != NULL && root->left != NULL) {
+        root = root->left;
+    }
     return root;
 }
 
 /* TODO: Delete key. Handle all three cases (leaf, one child, two children). */
 Node *bst_delete(Node *root, int key) {
-    (void)root; (void)key; (void)min_node;
+    (void)root;
+    (void)key;
+    (void)min_node;
     /* TODO: implement */
     return NULL;
 }
 
 void inorder(Node *root) {
-    if (root == NULL) return;
+    if (root == NULL) {
+        return;
+    }
     inorder(root->left);
     printf("%d ", root->key);
     inorder(root->right);
 }
 
 void free_tree(Node *root) {
-    if (root == NULL) return;
+    if (root == NULL) {
+        return;
+    }
     free_tree(root->left);
     free_tree(root->right);
     free(root);
@@ -66,7 +78,9 @@ int main(void) {
     int keys[] = {50, 30, 70, 20, 40, 60, 80};
     int n = sizeof(keys) / sizeof(keys[0]);
 
-    for (int i = 0; i < n; i++) root = bst_insert(root, keys[i]);
+    for (int i = 0; i < n; i++) {
+        root = bst_insert(root, keys[i]);
+    }
 
     printf("In-order: ");
     inorder(root);
@@ -75,7 +89,7 @@ int main(void) {
 
     Node *found = bst_search(root, 40);
     printf("Search 40: %s\n", found ? "found" : "NOT found");
-    Node *miss  = bst_search(root, 55);
+    Node *miss = bst_search(root, 55);
     printf("Search 55: %s\n", miss ? "found" : "NOT found");
 
     root = bst_delete(root, 50);

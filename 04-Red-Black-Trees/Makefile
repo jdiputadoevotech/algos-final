@@ -8,9 +8,13 @@ BLANK_BINS := rbtree_blank
 
 all: $(BINS)
 
-rbtree:       rbtree.c       ; $(CC) $(CFLAGS) -o $@ $<
+rbtree: rbtree.c
+	$(CC) $(CFLAGS) -o $@ $<
+
 blanks: $(BLANK_BINS)
-rbtree_blank: rbtree_blank.c ; $(CC) $(CFLAGS) -o $@ $<
+
+rbtree_blank: rbtree_blank.c
+	$(CC) $(CFLAGS) -o $@ $<
 
 clean:
 	rm -f $(BINS) $(BLANK_BINS) *.exe

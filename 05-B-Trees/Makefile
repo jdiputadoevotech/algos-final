@@ -8,11 +8,16 @@ BLANK_BINS := btree_blank
 
 all: $(BINS)
 
-btree:        btree.c        ; $(CC) $(CFLAGS) -o $@ $<
-bplus_demo:   bplus_demo.c   ; $(CC) $(CFLAGS) -o $@ $<
+btree: btree.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+bplus_demo: bplus_demo.c
+	$(CC) $(CFLAGS) -o $@ $<
 
 blanks: $(BLANK_BINS)
-btree_blank:  btree_blank.c  ; $(CC) $(CFLAGS) -o $@ $<
+
+btree_blank: btree_blank.c
+	$(CC) $(CFLAGS) -o $@ $<
 
 clean:
 	rm -f $(BINS) $(BLANK_BINS) *.exe

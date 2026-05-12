@@ -27,28 +27,49 @@ static Node *new_node(int leaf) {
     return x;
 }
 
-/* Split x->c[i] (which is full) into two and pull median into x. */
+/* Split x->c[i] (which is full) into two nodes and pull its median up into x.
+ * Precondition: x is non-full, x->c[i] has 2t-1 keys. */
 static void split_child(Node *x, int i) {
-    Node *y = x->c[i];
-    Node *z = new_node(y->leaf);
+    Node *y = x->c[i];          /* the full child being split */
+    Node *z = new_node(y->leaf); /* new sibling — gets y's top half */
+
+    /* Move y's top (T-1) keys into z. */
     z->n = T - 1;
-    for (int j = 0; j < T - 1; j++) z->keys[j] = y->keys[j + T];
-    if (!y->leaf)
-        for (int j = 0; j < T; j++) z->c[j] = y->c[j + T];
+    for (int j = 0; j < T - 1; j++) {
+        z->keys[j] = y->keys[j + T];
+    }
+
+    /* If y was internal, move its top T children to z as well. */
+    if (!y->leaf) {
+        for (int j = 0; j < T; j++) {
+            z->c[j] = y->c[j + T];
+        }
+    }
+
     y->n = T - 1;
 
-    for (int j = x->n; j >= i + 1; j--) x->c[j + 1] = x->c[j];
+    /* Make room in x's children array at position i+1. */
+    for (int j = x->n; j >= i + 1; j--) {
+        x->c[j + 1] = x->c[j];
+    }
     x->c[i + 1] = z;
-    for (int j = x->n - 1; j >= i; j--) x->keys[j + 1] = x->keys[j];
+
+    /* Make room in x's keys at position i, and pull up y's median. */
+    for (int j = x->n - 1; j >= i; j--) {
+        x->keys[j + 1] = x->keys[j];
+    }
     x->keys[i] = y->keys[T - 1];
     x->n++;
 
     printf("  SPLIT child %d: median %d promoted\n", i, x->keys[i]);
 }
 
+/* Insert key k into a node that is guaranteed to be non-full. */
 static void insert_nonfull(Node *x, int k) {
     int i = x->n - 1;
+
     if (x->leaf) {
+        /* Shift larger keys right and slot k into place. */
         while (i >= 0 && k < x->keys[i]) {
             x->keys[i + 1] = x->keys[i];
             i--;
@@ -56,15 +77,24 @@ static void insert_nonfull(Node *x, int k) {
         x->keys[i + 1] = k;
         x->n++;
         printf("  Insert %d into leaf\n", k);
-    } else {
-        while (i >= 0 && k < x->keys[i]) i--;
-        i++;
-        if (x->c[i]->n == MAX_KEYS) {
-            split_child(x, i);
-            if (k > x->keys[i]) i++;
-        }
-        insert_nonfull(x->c[i], k);
+        return;
     }
+
+    /* Internal node: find the child to descend into. */
+    while (i >= 0 && k < x->keys[i]) {
+        i--;
+    }
+    i++;
+
+    /* If the target child is full, split it first. */
+    if (x->c[i]->n == MAX_KEYS) {
+        split_child(x, i);
+        /* After split, decide which half receives k. */
+        if (k > x->keys[i]) {
+            i++;
+        }
+    }
+    insert_nonfull(x->c[i], k);
 }
 
 Node *btree_insert(Node *root, int k) {
@@ -75,36 +105,61 @@ Node *btree_insert(Node *root, int k) {
         printf("Insert %d (root created)\n", k);
         return root;
     }
+
     printf("Insert %d:\n", k);
+
     if (root->n == MAX_KEYS) {
-        Node *s = new_node(0);
-        s->c[0] = root;
-        split_child(s, 0);
-        insert_nonfull(s, k);
-        return s;
+        /* Root is full — grow the tree by one level. */
+        Node *new_root = new_node(0);
+        new_root->c[0] = root;
+        split_child(new_root, 0);
+        insert_nonfull(new_root, k);
+        return new_root;
     }
+
     insert_nonfull(root, k);
     return root;
 }
 
-/* Returns 1 if k is in subtree rooted at x. */
+/* Returns 1 if k is in the subtree rooted at x. */
 int btree_search(Node *x, int k) {
-    if (x == NULL) return 0;
+    if (x == NULL) {
+        return 0;
+    }
+
     int i = 0;
-    while (i < x->n && k > x->keys[i]) i++;
-    if (i < x->n && k == x->keys[i]) return 1;
-    if (x->leaf) return 0;
+    while (i < x->n && k > x->keys[i]) {
+        i++;
+    }
+
+    if (i < x->n && k == x->keys[i]) {
+        return 1;
+    }
+    if (x->leaf) {
+        return 0;
+    }
     return btree_search(x->c[i], k);
 }
 
 static void show(Node *x, int depth) {
-    if (x == NULL) return;
-    for (int i = 0; i < depth; i++) printf("  ");
+    if (x == NULL) {
+        return;
+    }
+
+    for (int i = 0; i < depth; i++) {
+        printf("  ");
+    }
     printf("[");
-    for (int j = 0; j < x->n; j++) printf("%d%s", x->keys[j], j + 1 < x->n ? " " : "");
+    for (int j = 0; j < x->n; j++) {
+        printf("%d%s", x->keys[j], (j + 1 < x->n) ? " " : "");
+    }
     printf("]\n");
-    if (!x->leaf)
-        for (int j = 0; j <= x->n; j++) show(x->c[j], depth + 1);
+
+    if (!x->leaf) {
+        for (int j = 0; j <= x->n; j++) {
+            show(x->c[j], depth + 1);
+        }
+    }
 }
 
 int main(void) {

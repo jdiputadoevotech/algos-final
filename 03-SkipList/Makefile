@@ -8,9 +8,13 @@ BLANK_BINS := skiplist_blank
 
 all: $(BINS)
 
-skiplist:       skiplist.c       ; $(CC) $(CFLAGS) -o $@ $<
+skiplist: skiplist.c
+	$(CC) $(CFLAGS) -o $@ $<
+
 blanks: $(BLANK_BINS)
-skiplist_blank: skiplist_blank.c ; $(CC) $(CFLAGS) -o $@ $<
+
+skiplist_blank: skiplist_blank.c
+	$(CC) $(CFLAGS) -o $@ $<
 
 clean:
 	rm -f $(BINS) $(BLANK_BINS) *.exe

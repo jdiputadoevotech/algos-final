@@ -15,41 +15,66 @@
 static int W[V][V];
 
 void dijkstra(int s) {
-    int dist[V], settled[V] = {0};
-    for (int i = 0; i < V; i++) dist[i] = INF;
+    int dist[V];
+    int settled[V] = {0};
+    for (int i = 0; i < V; i++) {
+        dist[i] = INF;
+    }
     dist[s] = 0;
 
     printf("Dijkstra from %d:\n", s);
+
     for (int it = 0; it < V; it++) {
-        /* Extract-min from unsettled. */
-        int u = -1, best = INF;
-        for (int i = 0; i < V; i++) if (!settled[i] && dist[i] < best) { best = dist[i]; u = i; }
-        if (u == -1) break;
+        /* Extract-min: scan all unsettled vertices for the smallest dist. */
+        int u = -1;
+        int best = INF;
+        for (int i = 0; i < V; i++) {
+            if (settled[i]) {
+                continue;
+            }
+            if (dist[i] < best) {
+                best = dist[i];
+                u = i;
+            }
+        }
+        if (u == -1) {
+            break;
+        }
+
         settled[u] = 1;
         printf("  Iter %d: settle %d (dist=%d)\n", it + 1, u, dist[u]);
 
+        /* Relax every outgoing edge of u. */
         for (int v = 0; v < V; v++) {
             int w = W[u][v];
-            if (w == 0 || settled[v]) continue;
-            if (dist[u] + w < dist[v]) {
+            if (w == 0 || settled[v]) {
+                continue;
+            }
+            int alt = dist[u] + w;
+            if (alt < dist[v]) {
                 printf("    relax %d->%d (w=%d): dist[%d] %d -> %d\n",
-                       u, v, w, v, dist[v], dist[u] + w);
-                dist[v] = dist[u] + w;
+                       u, v, w, v, dist[v], alt);
+                dist[v] = alt;
             } else {
                 printf("    no relax %d->%d (w=%d): dist[%d] stays %d (alt=%d)\n",
-                       u, v, w, v, dist[v], dist[u] + w);
+                       u, v, w, v, dist[v], alt);
             }
         }
     }
 
     printf("\nFinal distances from %d:\n", s);
-    for (int i = 0; i < V; i++) printf("  dist[%d] = %d\n", i, dist[i]);
+    for (int i = 0; i < V; i++) {
+        printf("  dist[%d] = %d\n", i, dist[i]);
+    }
 }
 
 int main(void) {
-    W[0][1] = 4; W[0][2] = 1;
+    /* Graph from 03-traces.md: 5 vertices, weighted edges (u, v, w). */
+    W[0][1] = 4;
+    W[0][2] = 1;
     W[1][3] = 1;
-    W[2][1] = 2; W[2][3] = 5;
+    W[2][1] = 2;
+    W[2][3] = 5;
     W[3][4] = 3;
 
     dijkstra(0);

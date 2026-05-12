@@ -9,24 +9,35 @@
 
 #define INF (INT_MAX / 2)
 
+/* Returns the min number of coins, or -1 if no combination works. */
 int coin_change(int amount, int n, const int coins[]) {
     int dp[amount + 1];
     dp[0] = 0;
-    for (int x = 1; x <= amount; x++) dp[x] = INF;
+    for (int x = 1; x <= amount; x++) {
+        dp[x] = INF;
+    }
 
     for (int x = 1; x <= amount; x++) {
         printf("  Filling dp[%d]:", x);
+
         for (int i = 0; i < n; i++) {
             int c = coins[i];
-            if (c <= x && dp[x - c] + 1 < dp[x]) {
-                dp[x] = dp[x - c] + 1;
+            if (c > x) {
+                continue;
+            }
+            int candidate = dp[x - c] + 1;
+            if (candidate < dp[x]) {
+                dp[x] = candidate;
                 printf(" (coin %d, dp[%d]+1=%d)", c, x - c, dp[x]);
             }
         }
         printf("  -> dp[%d] = %d\n", x, dp[x]);
     }
 
-    return (dp[amount] >= INF) ? -1 : dp[amount];
+    if (dp[amount] >= INF) {
+        return -1;
+    }
+    return dp[amount];
 }
 
 int main(void) {
@@ -38,11 +49,16 @@ int main(void) {
     int ans = coin_change(amount, n, coins);
     printf("\nMin coins = %d   (expected 2)\n", ans);
 
-    /* Greedy comparison: take largest first */
-    int greedy = 0, left = amount;
+    /* Greedy comparison: take the largest coin that still fits. */
+    int greedy = 0;
+    int left = amount;
     while (left > 0) {
         for (int i = n - 1; i >= 0; i--) {
-            if (coins[i] <= left) { left -= coins[i]; greedy++; break; }
+            if (coins[i] <= left) {
+                left -= coins[i];
+                greedy++;
+                break;
+            }
         }
     }
     printf("Greedy would use %d coins (worse than DP).\n", greedy);

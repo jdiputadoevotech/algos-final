@@ -12,13 +12,19 @@
 
 static void print_matrix(int D[V][V], const char *label) {
     printf("%s:\n      ", label);
-    for (int j = 0; j < V; j++) printf("%6d", j);
+    for (int j = 0; j < V; j++) {
+        printf("%6d", j);
+    }
     printf("\n");
+
     for (int i = 0; i < V; i++) {
         printf("  %d: ", i);
         for (int j = 0; j < V; j++) {
-            if (D[i][j] >= INF) printf("   INF");
-            else printf("%6d", D[i][j]);
+            if (D[i][j] >= INF) {
+                printf("   INF");
+            } else {
+                printf("%6d", D[i][j]);
+            }
         }
         printf("\n");
     }
@@ -27,23 +33,28 @@ static void print_matrix(int D[V][V], const char *label) {
 
 void floyd_warshall(int D[V][V]) {
     print_matrix(D, "Initial (D^0)");
+
+    /* Try every vertex k as an intermediate. */
     for (int k = 0; k < V; k++) {
         for (int i = 0; i < V; i++) {
             for (int j = 0; j < V; j++) {
-                if (D[i][k] + D[k][j] < D[i][j]) {
-                    D[i][j] = D[i][k] + D[k][j];
+                int via_k = D[i][k] + D[k][j];
+                if (via_k < D[i][j]) {
+                    D[i][j] = via_k;
                 }
             }
         }
+
         char buf[40];
         snprintf(buf, sizeof(buf), "After k = %d", k);
         print_matrix(D, buf);
     }
 
-    /* Negative-cycle detection */
+    /* Negative-cycle detection: any D[i][i] < 0 means a cycle through i has negative weight. */
     for (int i = 0; i < V; i++) {
         if (D[i][i] < 0) {
-            printf("NEGATIVE CYCLE DETECTED — vertex %d has D[i][i] = %d\n", i, D[i][i]);
+            printf("NEGATIVE CYCLE DETECTED — vertex %d has D[i][i] = %d\n",
+                   i, D[i][i]);
             return;
         }
     }
@@ -55,7 +66,7 @@ int main(void) {
         {0,   3,   8,  -4},
         {INF, 0,   1,   7},
         {4,   INF, 0,   INF},
-        {2,   INF, -5,  0}
+        {2,   INF, -5,  0},
     };
     floyd_warshall(D);
     return 0;

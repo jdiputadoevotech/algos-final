@@ -26,7 +26,7 @@ static Node *new_node(int leaf) {
     return n;
 }
 
-/* Insert into a non-full leaf. */
+/* Insert key k into a non-full leaf, keeping keys sorted. */
 static void leaf_insert(Node *leaf, int k) {
     int i = leaf->n - 1;
     while (i >= 0 && k < leaf->keys[i]) {
@@ -37,48 +37,62 @@ static void leaf_insert(Node *leaf, int k) {
     leaf->n++;
 }
 
-/* For simplicity in this demo we keep one root node and don't split — bounded input. */
-/* (Implementing full B+ splits with copy-up is left as an exercise; the leaf-link
- *  illustration is what we want here.) */
+/*
+ * For simplicity, this demo keeps a linked chain of leaves and does NOT split
+ * internal routing nodes. Once a leaf fills up, we start a new leaf and link it
+ * via `next`. This is enough to illustrate the B+ range-scan property.
+ * A full implementation would copy a key up to a routing node on each split.
+ */
 
 static Node *root = NULL;
 static Node *leaf_head = NULL;
 
-/* Naive bulk-load: keep one leaf, link them in order. Once a leaf fills, start a new one. */
 static void bp_insert(int k) {
     if (root == NULL) {
         root = new_node(1);
         leaf_head = root;
     }
-    /* Find rightmost leaf via .next chain. */
+
+    /* Find rightmost leaf via the .next chain. */
     Node *p = leaf_head;
-    while (p->next) p = p->next;
+    while (p->next != NULL) {
+        p = p->next;
+    }
 
     if (p->n < MAX_KEYS) {
         leaf_insert(p, k);
-    } else {
-        /* Start a new leaf and link it. (Promotes routing key separately is omitted
-         * to keep this demo small; see notes.) */
-        Node *q = new_node(1);
-        leaf_insert(q, k);
-        p->next = q;
+        return;
     }
+
+    /* Leaf is full — start a new leaf and link it. */
+    Node *q = new_node(1);
+    leaf_insert(q, k);
+    p->next = q;
 }
 
 static void show_leaves(void) {
     printf("Leaves (linked list): ");
-    for (Node *p = leaf_head; p; p = p->next) {
+    for (Node *p = leaf_head; p != NULL; p = p->next) {
         printf("[");
-        for (int i = 0; i < p->n; i++) printf("%d%s", p->keys[i], i + 1 < p->n ? " " : "");
-        printf("]%s", p->next ? " -> " : "\n");
+        for (int i = 0; i < p->n; i++) {
+            printf("%d%s", p->keys[i], (i + 1 < p->n) ? " " : "");
+        }
+        printf("]");
+        if (p->next != NULL) {
+            printf(" -> ");
+        } else {
+            printf("\n");
+        }
     }
 }
 
 static void range_query(int lo, int hi) {
     printf("Range query [%d, %d]: ", lo, hi);
-    for (Node *p = leaf_head; p; p = p->next) {
+    for (Node *p = leaf_head; p != NULL; p = p->next) {
         for (int i = 0; i < p->n; i++) {
-            if (p->keys[i] >= lo && p->keys[i] <= hi) printf("%d ", p->keys[i]);
+            if (p->keys[i] >= lo && p->keys[i] <= hi) {
+                printf("%d ", p->keys[i]);
+            }
         }
     }
     printf("\n");
@@ -88,13 +102,21 @@ int main(void) {
     int keys[] = {10, 20, 5, 6, 12, 30, 7, 17};
     int n = sizeof(keys) / sizeof(keys[0]);
 
-    /* Sort first so the bulk-load above produces sorted leaves. */
-    for (int i = 0; i < n; i++)
-        for (int j = i + 1; j < n; j++)
-            if (keys[j] < keys[i]) { int t = keys[i]; keys[i] = keys[j]; keys[j] = t; }
+    /* Sort first so the simple bulk-load above produces sorted leaves. */
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            if (keys[j] < keys[i]) {
+                int tmp = keys[i];
+                keys[i] = keys[j];
+                keys[j] = tmp;
+            }
+        }
+    }
 
     printf("=== B+ tree bulk-load (sorted): ===\n");
-    for (int i = 0; i < n; i++) bp_insert(keys[i]);
+    for (int i = 0; i < n; i++) {
+        bp_insert(keys[i]);
+    }
     show_leaves();
 
     range_query(7, 20);

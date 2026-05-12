@@ -8,12 +8,19 @@ BLANK_BINS := dijkstra_blank bellman_ford_blank
 
 all: $(BINS)
 
-dijkstra:     dijkstra.c     ; $(CC) $(CFLAGS) -o $@ $<
-bellman_ford: bellman_ford.c ; $(CC) $(CFLAGS) -o $@ $<
+dijkstra: dijkstra.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+bellman_ford: bellman_ford.c
+	$(CC) $(CFLAGS) -o $@ $<
 
 blanks: $(BLANK_BINS)
-dijkstra_blank:     dijkstra_blank.c     ; $(CC) $(CFLAGS) -o $@ $<
-bellman_ford_blank: bellman_ford_blank.c ; $(CC) $(CFLAGS) -o $@ $<
+
+dijkstra_blank: dijkstra_blank.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+bellman_ford_blank: bellman_ford_blank.c
+	$(CC) $(CFLAGS) -o $@ $<
 
 clean:
 	rm -f $(BINS) $(BLANK_BINS) *.exe
