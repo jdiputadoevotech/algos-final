@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(which mingw32-make *)",
+      "Read(//c/MinGW/bin//**)",
+      "Bash(mingw32-make all *)",
+      "Bash(./bst.exe)",
+      "Bash(./knapsack.exe)",
+      "Bash(./dijkstra.exe)",
+      "Bash(./toposort.exe)"
+    ]
+  }
+}

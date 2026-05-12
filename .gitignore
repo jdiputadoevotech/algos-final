@@ -1,0 +1,58 @@
+# Compiled binaries (Windows + POSIX)
+*.exe
+*.out
+*.o
+*.obj
+
+# Per-topic build artifacts: bare binaries with the same name as a .c file
+# (each topic's Makefile produces these next to the source)
+01-AVL-and-BST/bst
+01-AVL-and-BST/avl
+01-AVL-and-BST/bst_blank
+01-AVL-and-BST/avl_blank
+02-Dynamic-Programming/fibonacci
+02-Dynamic-Programming/knapsack
+02-Dynamic-Programming/lcs
+02-Dynamic-Programming/coin_change
+02-Dynamic-Programming/fibonacci_blank
+02-Dynamic-Programming/knapsack_blank
+02-Dynamic-Programming/lcs_blank
+02-Dynamic-Programming/coin_change_blank
+03-SkipList/skiplist
+03-SkipList/skiplist_blank
+04-Red-Black-Trees/rbtree
+04-Red-Black-Trees/rbtree_blank
+05-B-Trees/btree
+05-B-Trees/bplus_demo
+05-B-Trees/btree_blank
+06-DFS-BFS-TopoSort/bfs
+06-DFS-BFS-TopoSort/dfs
+06-DFS-BFS-TopoSort/toposort
+06-DFS-BFS-TopoSort/bfs_blank
+06-DFS-BFS-TopoSort/dfs_blank
+06-DFS-BFS-TopoSort/toposort_blank
+07-Dijkstra-BellmanFord/dijkstra
+07-Dijkstra-BellmanFord/bellman_ford
+07-Dijkstra-BellmanFord/dijkstra_blank
+07-Dijkstra-BellmanFord/bellman_ford_blank
+08-Floyd-Warshall-Johnson/floyd_warshall
+08-Floyd-Warshall-Johnson/johnsons
+08-Floyd-Warshall-Johnson/floyd_warshall_blank
+08-Floyd-Warshall-Johnson/johnsons_blank
+
+# Debug symbols
+*.dSYM/
+*.pdb
+*.ilk
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
